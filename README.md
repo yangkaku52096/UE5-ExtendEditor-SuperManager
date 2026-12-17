@@ -4,7 +4,7 @@
 
 ## English
 
-SuperManager is an Unreal Engine 5 editor plugin for batch asset operations, unused asset and empty folder cleanup, and browsing assets in a dockable panel. This repository includes the plugin and a UE 5.7 C++ project for trying it out.
+SuperManager is an Unreal Engine 5 editor plugin for batch asset operations, unused asset and empty folder cleanup, and browsing assets in a dockable panel. This repository includes the plugin and a UE 5.9 C++ project for trying it out.
 
 ### Features
 
@@ -15,7 +15,9 @@ SuperManager is an Unreal Engine 5 editor plugin for batch asset operations, unu
 
 ### Getting started
 
-1. Install Unreal Engine 5.7 and Visual Studio 2022 with the **Game development with C++** workload.
+1. Install Unreal Engine 5.9 and Visual Studio 2022 with the **Game development with C++** workload.
+
+   For a command-line build with PowerShell 7, run `pwsh -NoProfile -File ./Scripts/build_editor.ps1 -GenerateProjectFiles` from the repository root with the editor closed. This replaces steps 2–4 and opens the project on success. Set `UE_ENGINE_ROOT` to your UE 5.9 installation directory if detection fails.
 2. Right-click `ExtendEditor.uproject` and choose **Generate Visual Studio project files**.
 3. Open `ExtendEditor.sln`, select **Development Editor** and **Win64**, and build the `ExtendEditor` project.
 4. Open `ExtendEditor.uproject`. Enable **SuperManager** in **Edit → Plugins** if needed.
@@ -34,7 +36,7 @@ You can keep a local `.clangd` file for language server settings and a local `.v
 
 ## 简体中文
 
-SuperManager 是一个 Unreal Engine 5 编辑器插件，用于批量处理资产、清理未使用的资产和空文件夹，以及在可停靠面板中浏览资产。本仓库包含插件源码和一个可供试用的 UE 5.7 C++ 示例项目。
+SuperManager 是一个 Unreal Engine 5 编辑器插件，用于批量处理资产、清理未使用的资产和空文件夹，以及在可停靠面板中浏览资产。本仓库包含插件源码和一个可供试用的 UE 5.9 C++ 示例项目。
 
 ### 功能
 
@@ -45,7 +47,9 @@ SuperManager 是一个 Unreal Engine 5 编辑器插件，用于批量处理资�
 
 ### 快速开始
 
-1. 安装 Unreal Engine 5.7 和 Visual Studio 2022，并在 Visual Studio 安装程序中选择 **使用 C++ 的游戏开发** 工作负载。
+1. 安装 Unreal Engine 5.9 和 Visual Studio 2022，并在 Visual Studio 安装程序中选择 **使用 C++ 的游戏开发** 工作负载。
+
+   也可以关闭编辑器后，在仓库根目录运行 `pwsh -NoProfile -File ./Scripts/build_editor.ps1 -GenerateProjectFiles`，通过 PowerShell 7 完成第 2–4 步。构建成功后会自动打开项目。若未识别引擎，可将 `UE_ENGINE_ROOT` 设为 UE 5.9 安装目录。
 2. 右键点击 `ExtendEditor.uproject`，选择 **Generate Visual Studio project files**。
 3. 打开 `ExtendEditor.sln`，选择 **Development Editor** 和 **Win64**，然后构建 `ExtendEditor` 项目。
 4. 打开 `ExtendEditor.uproject`。如有需要，在 **Edit → Plugins** 中启用 **SuperManager**。

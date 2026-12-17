@@ -1,6 +1,7 @@
 #include "ActorActions/QuickActorActionsWidget.h"
 
 #include "ActorActions/ActorSelection.h"
+#include "ActorSelectionLock/ActorSelectionLockSubsystem.h"
 #include "Components/Button.h"
 #include "Components/DetailsView.h"
 #include "Components/SceneComponent.h"
@@ -25,9 +26,22 @@ namespace
 			? GEditor->GetEditorSubsystem<UEditorActorSubsystem>() : nullptr;
 	}
 
+	// Ignore locked actors even before deferred selection cleanup runs.
+	TArray<AActor*> GetUnlockedSelection(UEditorActorSubsystem& Tools)
+	{
+		TArray<AActor*> Current = Tools.GetSelectedLevelActors();
+		if (const UActorSelectionLockSubsystem* Locks = UActorSelectionLockSubsystem::Get())
+		{
+			Current.RemoveAll([Locks](AActor* Actor) { return Locks->IsLocked(Actor); });
+		}
+		return Current;
+	}
+
 	bool CanUseActor(AActor* Actor)
 	{
+		const UActorSelectionLockSubsystem* Locks = UActorSelectionLockSubsystem::Get();
 		return IsValid(Actor) && Actor->GetWorld() == GEditor->GetEditorWorldContext().World()
+			&& (!Locks || !Locks->IsLocked(Actor))
 			&& !Actor->IsHiddenEd() && !Actor->GetRootSelectionParent() && GEditor->CanSelectActor(Actor, true);
 	}
 
@@ -138,7 +152,7 @@ void UQuickActorActionsWidget::RefreshSelection(bool bForceName)
 		return;
 	}
 
-	const TArray<AActor*> Current = Tools->GetSelectedLevelActors();
+	const TArray<AActor*> Current = GetUnlockedSelection(*Tools);
 	TArray<TWeakObjectPtr<AActor>> Snapshot;
 	Snapshot.Reserve(Current.Num());
 	for (AActor* Actor : Current)
@@ -256,7 +270,7 @@ void UQuickActorActionsWidget::ApplySelection(EActorMatchRule Rule)
 		return;
 	}
 
-	const TArray<AActor*> Current = Tools->GetSelectedLevelActors();
+	const TArray<AActor*> Current = GetUnlockedSelection(*Tools);
 	TArray<AActor*> Sources;
 	if (Rule != EActorMatchRule::Name)
 	{

@@ -14,6 +14,9 @@
 # Visual Studio generated files
 /.vs/
 /ExtendEditor.sln
+/ExtendEditor.slnx
+/Automation_ExtendEditor.sln
+/Automation_ExtendEditor.slnx
 *.suo
 *.VC.db
 *.VC.opendb

@@ -23,6 +23,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "Cascade",
+			"Enabled": true
+		},
+		{
 			"Name": "EditorScriptingUtilities",
 			"Enabled": true
 		},

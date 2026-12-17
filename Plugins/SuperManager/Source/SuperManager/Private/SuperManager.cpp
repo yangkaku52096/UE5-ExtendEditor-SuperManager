@@ -20,6 +20,7 @@
 #include "ObjectTools.h"
 #include "SlateWidgets/AdvanceDeletionWidget.h"
 #include "Textures/SlateIcon.h"
+#include "ToolMenus.h"
 #include "UObject/ObjectRedirector.h"
 #include "Widgets/Docking/SDockTab.h"
 
@@ -31,10 +32,20 @@ void FSuperManagerModule::StartupModule()
 	FSuperManagerStyle::InitializeIcons();
 	InitCBMenuExtention();
 	RegisterAdvanceDeletionTab();
+	if (!IsRunningCommandlet())
+	{
+		UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateRaw(
+			this, &FSuperManagerModule::RegisterSelectionLock));
+	}
 }
 
 void FSuperManagerModule::ShutdownModule()
 {
+	if (!IsRunningCommandlet())
+	{
+		UToolMenus::UnRegisterStartupCallback(this);
+		UnregisterSelectionLock();
+	}
 	if (FContentBrowserModule* ContentBrowserModule = FModuleManager::GetModulePtr<FContentBrowserModule>(TEXT("ContentBrowser")))
 	{
 		ContentBrowserModule->GetAllPathViewContextMenuExtenders().RemoveAll(

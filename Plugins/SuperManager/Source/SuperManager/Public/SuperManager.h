@@ -32,6 +32,11 @@ public:
 
 private:
 
+#pragma region ActorSelectionLock
+	void RegisterSelectionLock();
+	void UnregisterSelectionLock();
+#pragma endregion
+
 #pragma region ContentBrowserMenuExtention
 
 	void				  InitCBMenuExtention();

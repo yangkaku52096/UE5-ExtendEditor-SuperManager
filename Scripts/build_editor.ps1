@@ -3,6 +3,7 @@
 param(
     [string]$EngineRoot = $env:UE_ENGINE_ROOT,
     [switch]$CheckOnly,
+    [switch]$GenerateProjectFiles,
     [switch]$NoLaunch
 )
 
@@ -32,17 +33,31 @@ function Test-UnrealEditorRunning {
 if (Test-UnrealEditorRunning) { exit 0 }
 
 $version = (Get-Content -Raw -LiteralPath $project | ConvertFrom-Json).EngineAssociation
-if (-not $EngineRoot) {
-    $key = "HKLM:\SOFTWARE\EpicGames\Unreal Engine\$version"
-    $EngineRoot = Get-ItemPropertyValue -LiteralPath $key -Name InstalledDirectory -ErrorAction SilentlyContinue
+$candidates = if ($EngineRoot) {
+    $EngineRoot
+} else {
+    # Support installations alongside the project even without Launcher registration.
+    Join-Path (Split-Path -Parent $projectRoot) "Engine\UE_$version"
+    Get-ItemPropertyValue -LiteralPath "HKLM:\SOFTWARE\EpicGames\Unreal Engine\$version" -Name InstalledDirectory -ErrorAction SilentlyContinue
+    Join-Path $env:ProgramFiles "Epic Games\UE_$version"
+}
+$EngineRoot = $null
+foreach ($candidate in $candidates) {
+    $versionFile = Join-Path $candidate 'Engine\Build\Build.version'
+    if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { continue }
+    $info = Get-Content -LiteralPath $versionFile -Raw | ConvertFrom-Json
+    if ("$($info.MajorVersion).$($info.MinorVersion)" -ne $version) { continue }
+    $build = Join-Path $candidate 'Engine\Build\BatchFiles\Build.bat'
+    $editor = Join-Path $candidate 'Engine\Binaries\Win64\UnrealEditor.exe'
+    if ((Test-Path -LiteralPath $build -PathType Leaf) -and (Test-Path -LiteralPath $editor -PathType Leaf)) {
+        $EngineRoot = $candidate
+        break
+    }
 }
 if (-not $EngineRoot) {
-    throw "UE $version not found. Set UE_ENGINE_ROOT to the directory containing Engine."
+    throw "No matching UE $version installation found in $($candidates -join ', '). Set UE_ENGINE_ROOT or pass -EngineRoot."
 }
-$build = Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
-if (-not (Test-Path -LiteralPath $build -PathType Leaf)) {
-    throw "Build script not found: $build"
-}
+Write-Host "UE $version.$($info.PatchVersion): $EngineRoot"
 
 $buildArgs = @($target, 'Win64', 'Development', "-Project=$project", '-WaitMutex')
 if ($CheckOnly) {
@@ -58,7 +73,12 @@ Write-Host "Build log: $log"
 
 # Keep UBT's exit code even when the output is piped to the log.
 $PSNativeCommandUseErrorActionPreference = $false
-& $build @buildArgs 2>&1 | Tee-Object -FilePath $log
+if ($GenerateProjectFiles) {
+    & $build -ProjectFiles "-Project=$project" -Game -Engine -Progress 2>&1 | Tee-Object -FilePath $log
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if (Test-UnrealEditorRunning) { exit 0 }
+}
+& $build @buildArgs 2>&1 | Tee-Object -FilePath $log -Append
 $result = $LASTEXITCODE
 if ($result -ne 0) {
     Write-Host "FAILED: $target (exit $result). See $log"
@@ -67,7 +87,6 @@ if ($result -ne 0) {
 Write-Host "SUCCEEDED: $target"
 if ($NoLaunch -or (Test-UnrealEditorRunning -Action 'LAUNCH')) { exit 0 }
 
-$editor = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor.exe'
 try {
     $process = Start-Process -FilePath $editor -ArgumentList ('"{0}"' -f $project) -WorkingDirectory $projectRoot -PassThru
     Write-Host "LAUNCHED: $project (PID $($process.Id))"
