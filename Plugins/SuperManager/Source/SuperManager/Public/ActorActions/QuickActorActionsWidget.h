@@ -95,8 +95,8 @@ private:
 
 	TArray<TWeakObjectPtr<AActor>> PreviousSelection;
 	TArray<TWeakObjectPtr<AActor>> References;
-	bool bReferencesPinned = false;
-	bool bApplyingSelection = false;
+	bool						   bReferencesPinned = false;
+	bool						   bApplyingSelection = false;
 
 #pragma endregion
 

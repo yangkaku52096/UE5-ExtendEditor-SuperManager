@@ -40,7 +40,7 @@ SuperManager 是一个 Unreal Engine 5 编辑器插件，用于批量处理资�
 
 ### 功能
 
-- **资产操作**通过内容浏览器的右键菜单批量复制选中的资产、添加命名前缀、检查未使用的资产，以及修复选中的重定向器。
+- **Quick Asset Actions** 通过内容浏览器的右键菜单批量复制选中的资产、添加命名前缀、检查未使用的资产，以及修复选中的重定向器。
 - **Delete Unused Assets** 检查选中的文件夹及其子目录。它先修复范围内的重定向器，再检查资产引用，并通过 UE 原生窗口确认删除符合条件的资产。
 - **Delete Empty Folders** 在确认后清理空子目录，保留选中的文件夹本身。
 - **Advance Deletion** 打开一个可停靠的 Slate 标签页，列出选中文件夹及其子目录中的资产路径。
@@ -63,5 +63,3 @@ SuperManager 是一个 Unreal Engine 5 编辑器插件，用于批量处理资�
 - `Content/` 存放示例地图和资产。
 - `Config/` 存放共享的 Unreal Engine 项目默认配置。
 - `.clang-format` 定义共享的 C++ 格式规则。
-
-可以在本地使用 `.clangd` 配置语言服务器，使用 `.vsconfig` 记录 Visual Studio 组件选择。Git 会忽略这两个文件。

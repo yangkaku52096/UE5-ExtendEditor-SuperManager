@@ -26,7 +26,7 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
-	void SetAssetsForFolders(TArray<TSharedPtr<FAssetData>> Assets, const TArray<FString>& FolderPaths);
+	void SetAssetsForFolders(TArray<TSharedPtr<FAssetData>> Assets, TArray<FString> FolderPaths);
 
 private:
 	using FAssetListItem = TSharedPtr<FAssetData>;
@@ -64,7 +64,8 @@ private:
 	FAssetFilterOption						  SelectedAssetFilter;
 	TSharedPtr<SComboBox<FAssetFilterOption>> AssetFilterComboBox;
 	TArray<FAssetListItem>					  AllAssetItems;
-	TSharedPtr<SRichTextBlock> AssetFolderScopeText;
+	TArray<FString>							  SourceFolderPaths;
+	TSharedPtr<SRichTextBlock>				  AssetFolderScopeText;
 
 #pragma endregion
 

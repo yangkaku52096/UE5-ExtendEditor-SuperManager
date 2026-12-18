@@ -24,9 +24,7 @@ class FActorSelection
 public:
 	static FString InferName(TConstArrayView<AActor*> Actors);
 
-	static TArray<AActor*> FindMatches(EActorMatchRule Rule, TConstArrayView<AActor*> Candidates,
-		TConstArrayView<AActor*> References, const FString& Keyword);
+	static TArray<AActor*> FindMatches(EActorMatchRule Rule, TConstArrayView<AActor*> Candidates, TConstArrayView<AActor*> References, const FString& Keyword);
 
-	static TArray<AActor*> Combine(EActorSelectionMode Mode, TConstArrayView<AActor*> Current,
-		TConstArrayView<AActor*> Matches);
+	static TArray<AActor*> Combine(EActorSelectionMode Mode, TConstArrayView<AActor*> Current, TConstArrayView<AActor*> Matches);
 };

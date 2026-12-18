@@ -20,4 +20,4 @@ namespace SuperManager
 		return AssetRegistry.GetReferencers(FAssetIdentifier(AssetData.PackageName), Referencers)
 			&& Referencers.IsEmpty();
 	}
-}
+} // namespace SuperManager

@@ -23,7 +23,8 @@ namespace
 	UEditorActorSubsystem* GetActorTools()
 	{
 		return GEditor && !GEditor->PlayWorld && GEditor->GetEditorWorldContext().World()
-			? GEditor->GetEditorSubsystem<UEditorActorSubsystem>() : nullptr;
+			? GEditor->GetEditorSubsystem<UEditorActorSubsystem>()
+			: nullptr;
 	}
 
 	// Ignore locked actors even before deferred selection cleanup runs.
@@ -48,8 +49,7 @@ namespace
 	TArray<AActor*> GetTransformTargets(UEditorActorSubsystem& Tools)
 	{
 		TArray<AActor*> Targets = Tools.GetSelectedLevelActors();
-		Targets.RemoveAll([](AActor* Actor)
-		{
+		Targets.RemoveAll([](AActor* Actor) {
 			return !CanUseActor(Actor) || !Actor->GetRootComponent() || !Actor->IsEditable()
 				|| Actor->IsLockLocation() || FLevelUtils::IsLevelLocked(Actor);
 		});
@@ -59,7 +59,7 @@ namespace
 		}
 		return Targets;
 	}
-}
+} // namespace
 
 #pragma region WidgetLifecycle
 
@@ -152,7 +152,7 @@ void UQuickActorActionsWidget::RefreshSelection(bool bForceName)
 		return;
 	}
 
-	const TArray<AActor*> Current = GetUnlockedSelection(*Tools);
+	const TArray<AActor*>		   Current = GetUnlockedSelection(*Tools);
 	TArray<TWeakObjectPtr<AActor>> Snapshot;
 	Snapshot.Reserve(Current.Num());
 	for (AActor* Actor : Current)
@@ -197,7 +197,7 @@ void UQuickActorActionsWidget::HandleActorDeleted(AActor* Actor)
 void UQuickActorActionsWidget::RefreshReferenceCount()
 {
 	References.RemoveAll([](const TWeakObjectPtr<AActor>& Ref) { return !Ref.IsValid(); });
-	const int32 Count = bReferencesPinned ? References.Num() : PreviousSelection.Num();
+	const int32	 Count = bReferencesPinned ? References.Num() : PreviousSelection.Num();
 	const TCHAR* Source = !bReferencesPinned ? TEXT("Live") : (Count ? TEXT("Pinned") : TEXT("Expired"));
 	ReferenceCountText->SetText(FText::FromString(FString::Printf(TEXT("%d (%s)"), Count, Source)));
 	ClearReferencesButton->SetIsEnabled(bReferencesPinned);
@@ -271,7 +271,7 @@ void UQuickActorActionsWidget::ApplySelection(EActorMatchRule Rule)
 	}
 
 	const TArray<AActor*> Current = GetUnlockedSelection(*Tools);
-	TArray<AActor*> Sources;
+	TArray<AActor*>		  Sources;
 	if (Rule != EActorMatchRule::Name)
 	{
 		if (bReferencesPinned)
@@ -311,14 +311,14 @@ void UQuickActorActionsWidget::ApplySelection(EActorMatchRule Rule)
 		return;
 	}
 	const EActorSelectionMode Mode = static_cast<EActorSelectionMode>(Index);
-	const TArray<AActor*> Result = FActorSelection::Combine(Mode, Current, Matches);
+	const TArray<AActor*>	  Result = FActorSelection::Combine(Mode, Current, Matches);
 	if (Result == Current)
 	{
 		return;
 	}
 
 	// Submit the entire set once. The subsystem records the selection in this transaction.
-	TGuardValue<bool> Guard(bApplyingSelection, true);
+	TGuardValue<bool>		 Guard(bApplyingSelection, true);
 	const FScopedTransaction Transaction(NSLOCTEXT("SuperManager", "QuickActorSelection", "Select Actors"));
 	Tools->SetSelectedLevelActors(Result);
 	RefreshSelection();
@@ -333,10 +333,17 @@ void UQuickActorActionsWidget::LinearDuplicate()
 	FVector Step = LinearStep;
 	switch (LinearAxis)
 	{
-	case EQuickLinearAxis::X: Step = FVector(LinearSpacing, 0, 0); break;
-	case EQuickLinearAxis::Y: Step = FVector(0, LinearSpacing, 0); break;
-	case EQuickLinearAxis::Z: Step = FVector(0, 0, LinearSpacing); break;
-	case EQuickLinearAxis::Custom: break;
+		case EQuickLinearAxis::X:
+			Step = FVector(LinearSpacing, 0, 0);
+			break;
+		case EQuickLinearAxis::Y:
+			Step = FVector(0, LinearSpacing, 0);
+			break;
+		case EQuickLinearAxis::Z:
+			Step = FVector(0, 0, LinearSpacing);
+			break;
+		case EQuickLinearAxis::Custom:
+			break;
 	}
 
 	if (LinearCopies < 1 || LinearCopies > 1000 || Step.ContainsNaN() || Step.IsNearlyZero())
@@ -367,10 +374,20 @@ void UQuickActorActionsWidget::GridDuplicate()
 	FVector ColumnAxis, RowAxis;
 	switch (GridPlane)
 	{
-	case EQuickGridPlane::XY: ColumnAxis = FVector::XAxisVector; RowAxis = FVector::YAxisVector; break;
-	case EQuickGridPlane::XZ: ColumnAxis = FVector::XAxisVector; RowAxis = FVector::ZAxisVector; break;
-	case EQuickGridPlane::YZ: ColumnAxis = FVector::YAxisVector; RowAxis = FVector::ZAxisVector; break;
-	default: return;
+		case EQuickGridPlane::XY:
+			ColumnAxis = FVector::XAxisVector;
+			RowAxis = FVector::YAxisVector;
+			break;
+		case EQuickGridPlane::XZ:
+			ColumnAxis = FVector::XAxisVector;
+			RowAxis = FVector::ZAxisVector;
+			break;
+		case EQuickGridPlane::YZ:
+			ColumnAxis = FVector::YAxisVector;
+			RowAxis = FVector::ZAxisVector;
+			break;
+		default:
+			return;
 	}
 
 	// The selection already occupies the origin of the grid.
@@ -409,14 +426,13 @@ void UQuickActorActionsWidget::DuplicateSelection(const TArray<FVector>& Offsets
 	}
 
 	const int64 Expected = int64(Sources.Num()) * Offsets.Num();
-	if (Expected > 100 && DebugHelper::ShowMsgDialog(EAppMsgType::YesNo,
-		FString::Printf(TEXT("Create %lld new actors in the current level?"), Expected)) != EAppReturnType::Yes)
+	if (Expected > 100 && DebugHelper::ShowMsgDialog(EAppMsgType::YesNo, FString::Printf(TEXT("Create %lld new actors in the current level?"), Expected)) != EAppReturnType::Yes)
 	{
 		return;
 	}
 
-	TGuardValue<bool> Guard(bApplyingSelection, true);
-	const FScopedTransaction Transaction(NSLOCTEXT("SuperManager", "DuplicateSelection", "Duplicate Selected Actors"));
+	TGuardValue<bool>								 Guard(bApplyingSelection, true);
+	const FScopedTransaction						 Transaction(NSLOCTEXT("SuperManager", "DuplicateSelection", "Duplicate Selected Actors"));
 	UEditorActorSubsystem::FActorDuplicateParameters Params;
 	Params.bTransact = false; // All cells share the outer undo step.
 	TArray<AActor*> Copies;
@@ -454,8 +470,7 @@ void UQuickActorActionsWidget::RandomizeActors()
 		return;
 	}
 
-	auto ValidRange = [](const FVector& Min, const FVector& Max)
-	{
+	auto ValidRange = [](const FVector& Min, const FVector& Max) {
 		return !Min.ContainsNaN() && !Max.ContainsNaN() && Min.X <= Max.X && Min.Y <= Max.Y && Min.Z <= Max.Z;
 	};
 	if ((bRandomRotation && !ValidRange(MinRotationDegrees, MaxRotationDegrees))
@@ -475,9 +490,9 @@ void UQuickActorActionsWidget::RandomizeActors()
 	// Snapshot world transforms before moving parents so selected children do not get two offsets.
 	struct FPendingTransform
 	{
-		AActor* Actor;
+		AActor*	   Actor;
 		FTransform Transform;
-		int32 Depth;
+		int32	   Depth;
 	};
 	TArray<FPendingTransform> Pending;
 	for (AActor* Actor : Targets)
@@ -501,12 +516,12 @@ void UQuickActorActionsWidget::RandomizeActors()
 		{
 			Transform.AddToTranslation(FMath::RandPointInBox(FBox(MinLocationOffset, MaxLocationOffset)));
 		}
-		Pending.Add(FPendingTransform{Actor, Transform, Depth});
+		Pending.Add(FPendingTransform{ Actor, Transform, Depth });
 	}
 	Pending.Sort([](const FPendingTransform& A, const FPendingTransform& B) { return A.Depth < B.Depth; });
 
 	const FScopedTransaction Transaction(NSLOCTEXT("SuperManager", "RandomizeActors", "Randomize Actor Transforms"));
-	int32 Changed = 0;
+	int32					 Changed = 0;
 	for (const FPendingTransform& Item : Pending)
 	{
 		AActor* Actor = Item.Actor;
@@ -527,4 +542,3 @@ void UQuickActorActionsWidget::RandomizeActors()
 }
 
 #pragma endregion
-

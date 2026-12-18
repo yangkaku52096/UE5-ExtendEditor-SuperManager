@@ -9,21 +9,23 @@
 struct FAssetData;
 
 /**
- * 
+ *
  */
 UCLASS()
 class SUPERMANAGER_API UQuickAssetAction : public UAssetActionUtility
 {
-    GENERATED_BODY()
+	GENERATED_BODY()
 
 public:
-    UFUNCTION(CallInEditor)
-    void DuplicateAssets(int32 NumOfDuplicates);
+	UQuickAssetAction();
 
-    UFUNCTION(CallInEditor)
+	UFUNCTION(CallInEditor)
+	void DuplicateAssets(int32 NumOfDuplicates);
+
+	UFUNCTION(CallInEditor)
 	void AddPrefixes();
 
-    UFUNCTION(CallInEditor)
+	UFUNCTION(CallInEditor)
 	void RemoveUnusedAssets();
 
 private:

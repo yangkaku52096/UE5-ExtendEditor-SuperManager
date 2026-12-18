@@ -16,13 +16,13 @@ public:
 	virtual void Deinitialize() override;
 
 	static UActorSelectionLockSubsystem* Get();
-	bool CanLockActor(AActor* Actor) const;
-	bool IsLocked(AActor* Actor) const;
-	bool HasLocks() const;
-	bool CanLockSelection() const;
-	void LockSelection();
-	void ToggleLock(AActor* Actor);
-	void UnlockAll();
+	bool								 CanLockActor(AActor* Actor) const;
+	bool								 IsLocked(AActor* Actor) const;
+	bool								 HasLocks() const;
+	bool								 CanLockSelection() const;
+	void								 LockSelection();
+	void								 ToggleLock(AActor* Actor);
+	void								 UnlockAll();
 
 private:
 	void OnMapChange(uint32 Flags);
@@ -32,6 +32,6 @@ private:
 	void RemoveLockedActorsFromSelection();
 
 	TSet<TWeakObjectPtr<AActor>> LockedActors;
-	FTSTicker::FDelegateHandle PendingFilter;
-	bool bFiltering = false;
+	FTSTicker::FDelegateHandle	 PendingFilter;
+	bool						 bFiltering = false;
 };

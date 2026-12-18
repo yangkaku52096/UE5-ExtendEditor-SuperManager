@@ -41,4 +41,4 @@ namespace DebugHelper
 
 		FSlateNotificationManager::Get().AddNotification(NotifyInfo);
 	}
-}
+} // namespace DebugHelper

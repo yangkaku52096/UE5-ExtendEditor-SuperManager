@@ -144,7 +144,8 @@ void UActorSelectionLockSubsystem::OnSelectionChanged(UObject* Object)
 
 	// Finish the editor's selection batch before changing the same selection set.
 	PendingFilter = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(
-		this, &UActorSelectionLockSubsystem::FilterSelection));
+		this, &UActorSelectionLockSubsystem::FilterSelection
+	));
 }
 
 bool UActorSelectionLockSubsystem::FilterSelection(float DeltaTime)
@@ -161,7 +162,7 @@ void UActorSelectionLockSubsystem::RemoveLockedActorsFromSelection()
 		return;
 	}
 	TGuardValue<bool> Guard(bFiltering, true);
-	TArray<AActor*> Selected;
+	TArray<AActor*>	  Selected;
 	GEditor->GetSelectedActors()->GetSelectedObjects<AActor>(Selected);
 	bool bChanged = false;
 	for (AActor* Actor : Selected)

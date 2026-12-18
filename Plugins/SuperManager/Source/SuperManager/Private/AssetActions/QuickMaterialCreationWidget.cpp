@@ -179,21 +179,17 @@ namespace
 		}
 
 		const FText Message = FText::Format(
-			NSLOCTEXT("SuperManager", "ChangeInstanceParentMessage",
-				"Material instance: {0}\nCurrent parent: {1}\nNew parent: {2}\n\nOverrides may not apply if the new parent has different parameters. Cancel stops the entire operation."),
-			FText::FromString(InstancePath), FText::FromString(GetPathNameSafe(CurrentParent)), FText::FromString(MaterialPath));
+			NSLOCTEXT("SuperManager", "ChangeInstanceParentMessage", "Material instance: {0}\nCurrent parent: {1}\nNew parent: {2}\n\nOverrides may not apply if the new parent has different parameters. Cancel stops the entire operation."),
+			FText::FromString(InstancePath), FText::FromString(GetPathNameSafe(CurrentParent)), FText::FromString(MaterialPath)
+		);
 		const TSharedRef<SCustomDialog> Dialog = SNew(SCustomDialog)
-			.Title(NSLOCTEXT("SuperManager", "ChangeInstanceParentTitle", "Change Material Instance Parent?"))
-			.Icon(FAppStyle::GetBrush("Icons.WarningWithColor"))
-			.RootPadding(FMargin(16.f))
-			.Content()
-			[
-				SNew(STextBlock).WrapTextAt(480.f).Text(Message)
-			]
-			.Buttons({
-				SCustomDialog::FButton(NSLOCTEXT("SuperManager", "ChangeInstanceParent", "Change Parent")),
-				SCustomDialog::FButton(NSLOCTEXT("SuperManager", "CancelChangeParent", "Cancel")).SetButtonRole(SCustomDialog::EButtonRole::Cancel).SetFocus()
-			});
+													 .Title(NSLOCTEXT("SuperManager", "ChangeInstanceParentTitle", "Change Material Instance Parent?"))
+													 .Icon(FAppStyle::GetBrush("Icons.WarningWithColor"))
+													 .RootPadding(FMargin(16.f))
+													 .Content()
+														 [SNew(STextBlock).WrapTextAt(480.f).Text(Message)]
+													 .Buttons({ SCustomDialog::FButton(NSLOCTEXT("SuperManager", "ChangeInstanceParent", "Change Parent")),
+																SCustomDialog::FButton(NSLOCTEXT("SuperManager", "CancelChangeParent", "Cancel")).SetButtonRole(SCustomDialog::EButtonRole::Cancel).SetFocus() });
 		return Dialog->ShowModal() == 0;
 	}
 
@@ -248,13 +244,13 @@ void UQuickMaterialCreationWidget::CreateMaterialFromSelectedTextures()
 	}
 
 	const FString MaterialPath = Parsed.FolderPath / ResolvedMaterialName;
-	UMaterial* Material = nullptr;
+	UMaterial*	  Material = nullptr;
 	if (!ResolveMaterialTarget(MaterialPath, Material))
 	{
 		return;
 	}
 
-	FString InstanceName;
+	FString					   InstanceName;
 	UMaterialInstanceConstant* Instance = nullptr;
 	if (bCreateMaterialInstance)
 	{
@@ -268,7 +264,7 @@ void UQuickMaterialCreationWidget::CreateMaterialFromSelectedTextures()
 	}
 
 	FMaterialTextureSet Textures;
-	FString FailedPath;
+	FString				FailedPath;
 	if (!FMaterialTextureParser::LoadTextures(Parsed, Textures, FailedPath))
 	{
 		DebugHelper::ShowMsgDialog(EAppMsgType::Ok, FString::Printf(TEXT("Could not load texture %s. Material creation cancelled."), *FailedPath));

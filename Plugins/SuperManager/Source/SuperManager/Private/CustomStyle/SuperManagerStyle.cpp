@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "CustomStyle/SuperManagerStyle.h"
 
 #include "Brushes/SlateImageBrush.h"
@@ -8,7 +7,7 @@
 #include "Styling/SlateStyleRegistry.h"
 #include "Textures/SlateIcon.h"
 
-const FName FSuperManagerStyle::StyleSetName(TEXT("SuperManagerStyle"));
+const FName				   FSuperManagerStyle::StyleSetName(TEXT("SuperManagerStyle"));
 TSharedPtr<FSlateStyleSet> FSuperManagerStyle::CreatedSlateStyleSet;
 
 void FSuperManagerStyle::InitializeIcons()
@@ -29,12 +28,9 @@ TSharedRef<FSlateStyleSet> FSuperManagerStyle::CreateSlateStyleSet()
 	StyleSet->SetContentRoot(Plugin->GetBaseDir() / TEXT("Resources"));
 
 	const FVector2D IconSize(16.f, 16.f);
-	StyleSet->Set(TEXT("SuperManager.DeleteUnusedAssets"),
-		new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("DeleteUnusedAssets"), TEXT(".png")), IconSize));
-	StyleSet->Set(TEXT("SuperManager.DeleteEmptyFolders"),
-		new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("DeleteEmptyFolders"), TEXT(".png")), IconSize));
-	StyleSet->Set(TEXT("SuperManager.AdvanceDeletion"),
-		new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("AdvanceDeletion"), TEXT(".png")), IconSize));
+	StyleSet->Set(TEXT("SuperManager.DeleteUnusedAssets"), new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("DeleteUnusedAssets"), TEXT(".png")), IconSize));
+	StyleSet->Set(TEXT("SuperManager.DeleteEmptyFolders"), new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("DeleteEmptyFolders"), TEXT(".png")), IconSize));
+	StyleSet->Set(TEXT("SuperManager.AdvanceDeletion"), new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("AdvanceDeletion"), TEXT(".png")), IconSize));
 
 	return StyleSet;
 }

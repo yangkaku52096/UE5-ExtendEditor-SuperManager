@@ -25,6 +25,12 @@
 #include "UObject/ObjectRedirector.h"
 #include "WidgetBlueprint.h"
 
+UQuickAssetAction::UQuickAssetAction()
+{
+	// UE 5.9 hides scripted actions with no supported classes by default.
+	SupportedClasses.Emplace(UObject::StaticClass());
+}
+
 void UQuickAssetAction::DuplicateAssets(int32 NumOfDuplicates)
 {
 	if (NumOfDuplicates <= 0)
@@ -48,12 +54,14 @@ void UQuickAssetAction::DuplicateAssets(int32 NumOfDuplicates)
 		{
 			DebugHelper::PrintLog(FString::Printf(
 				TEXT("Could not load %s for duplication."),
-				*SelectedAssetData.GetObjectPathString()));
+				*SelectedAssetData.GetObjectPathString()
+			));
 			continue;
 		}
 
 		const FString BasePath = FPaths::Combine(
-			SelectedAssetData.PackagePath.ToString(), SelectedAssetData.AssetName.ToString());
+			SelectedAssetData.PackagePath.ToString(), SelectedAssetData.AssetName.ToString()
+		);
 
 		// Skip suffixes that are already in use from earlier runs.
 		int64 NextSuffix = 1;
@@ -63,7 +71,8 @@ void UQuickAssetAction::DuplicateAssets(int32 NumOfDuplicates)
 			do
 			{
 				DestinationPath = FString::Printf(TEXT("%s_%lld"), *BasePath, NextSuffix++);
-			} while (UEditorAssetLibrary::DoesAssetExist(DestinationPath));
+			}
+			while (UEditorAssetLibrary::DoesAssetExist(DestinationPath));
 
 			if (UObject* Duplicate = UEditorAssetLibrary::DuplicateLoadedAsset(SourceAsset, DestinationPath))
 			{
@@ -87,7 +96,8 @@ void UQuickAssetAction::DuplicateAssets(int32 NumOfDuplicates)
 	{
 		DebugHelper::ShowNotifyInfo(FString::Printf(
 			TEXT("Created %d duplicates, but saving was incomplete. See the Output Log for details."),
-			DuplicatedAssets.Num()));
+			DuplicatedAssets.Num()
+		));
 		return;
 	}
 
@@ -96,7 +106,8 @@ void UQuickAssetAction::DuplicateAssets(int32 NumOfDuplicates)
 	{
 		DebugHelper::ShowNotifyInfo(FString::Printf(
 			TEXT("Saved %d of %lld requested copies. See the Output Log for details."),
-			DuplicatedAssets.Num(), RequestedCount));
+			DuplicatedAssets.Num(), RequestedCount
+		));
 		return;
 	}
 
@@ -123,11 +134,11 @@ void UQuickAssetAction::AddPrefixes()
 	};
 
 	const TArray<FAssetData> SelectedAssetsData = UEditorUtilityLibrary::GetSelectedAssetData();
-	uint32 RenamedCount = 0;
+	uint32					 RenamedCount = 0;
 
 	for (const FAssetData& SelectedAssetData : SelectedAssetsData)
 	{
-		const UClass* AssetClass = SelectedAssetData.GetClass(EResolveClass::Yes);
+		const UClass*  AssetClass = SelectedAssetData.GetClass(EResolveClass::Yes);
 		const FString* Prefix = PrefixMap.Find(AssetClass);
 
 		// Use the nearest mapped base class. BP_ is reserved for plain Blueprint assets.
@@ -144,7 +155,7 @@ void UQuickAssetAction::AddPrefixes()
 		}
 
 		const FString AssetName = SelectedAssetData.AssetName.ToString();
-		FString BaseName = AssetName;
+		FString		  BaseName = AssetName;
 		if (AssetClass->IsChildOf(UMaterialInstanceConstant::StaticClass()))
 		{
 			// Both M_Wood_Inst and MI_M_Wood_Inst become MI_Wood.
@@ -258,5 +269,6 @@ void UQuickAssetAction::FixUpRedirectors(const TArray<FAssetData>& SelectedAsset
 
 	// The selected redirectors determine which referencing packages the editor updates.
 	FAssetToolsModule::GetModule().Get().FixupReferencers(
-		Redirectors, true, ERedirectFixupMode::PromptForDeletingRedirectors);
+		Redirectors, true, ERedirectFixupMode::PromptForDeletingRedirectors
+	);
 }

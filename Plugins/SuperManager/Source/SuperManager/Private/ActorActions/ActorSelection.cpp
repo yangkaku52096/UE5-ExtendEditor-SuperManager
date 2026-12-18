@@ -19,7 +19,7 @@ namespace
 		{
 			return Label;
 		}
-		FString DefaultLabel = Actor.GetDefaultActorLabel();
+		FString		DefaultLabel = Actor.GetDefaultActorLabel();
 		const FName Name = Actor.GetFName();
 		if (!FActorSpawnUtils::IsGloballyUniqueName(Name) && Name.GetNumber() != NAME_NO_NUMBER_INTERNAL)
 		{
@@ -36,7 +36,7 @@ namespace
 	FString LabelStem(const AActor& Actor)
 	{
 		FString Label = ReadLabel(Actor).TrimStartAndEnd();
-		int32 End = Label.Len();
+		int32	End = Label.Len();
 		while (End && FChar::IsDigit(Label[End - 1]))
 		{
 			--End;
@@ -47,12 +47,12 @@ namespace
 		}
 		return Label.Left(End);
 	}
-}
+} // namespace
 
 FString FActorSelection::InferName(TConstArrayView<AActor*> Actors)
 {
 	FString Prefix;
-	bool bFirst = true;
+	bool	bFirst = true;
 	for (const AActor* Actor : Actors)
 	{
 		if (!IsValid(Actor))
@@ -70,7 +70,7 @@ FString FActorSelection::InferName(TConstArrayView<AActor*> Actors)
 
 		int32 Shared = 0;
 		while (Shared < Prefix.Len() && Shared < Label.Len()
-			&& FChar::ToLower(Prefix[Shared]) == FChar::ToLower(Label[Shared]))
+			   && FChar::ToLower(Prefix[Shared]) == FChar::ToLower(Label[Shared]))
 		{
 			++Shared;
 		}
@@ -115,7 +115,7 @@ namespace
 			if (Rule == EActorMatchRule::SameMesh)
 			{
 				const UStaticMeshComponent* StaticComponent = Cast<UStaticMeshComponent>(Component);
-				UStaticMesh* Mesh = StaticComponent ? StaticComponent->GetStaticMesh().Get() : nullptr;
+				UStaticMesh*				Mesh = StaticComponent ? StaticComponent->GetStaticMesh().Get() : nullptr;
 				if (IsValid(Mesh) && Visit(Mesh))
 				{
 					return true;
@@ -136,10 +136,9 @@ namespace
 		}
 		return false;
 	}
-}
+} // namespace
 
-TArray<AActor*> FActorSelection::FindMatches(EActorMatchRule Rule, TConstArrayView<AActor*> Candidates,
-	TConstArrayView<AActor*> References, const FString& Keyword)
+TArray<AActor*> FActorSelection::FindMatches(EActorMatchRule Rule, TConstArrayView<AActor*> Candidates, TConstArrayView<AActor*> References, const FString& Keyword)
 {
 	TArray<AActor*> Matches;
 	if (Rule == EActorMatchRule::Name)
@@ -163,8 +162,7 @@ TArray<AActor*> FActorSelection::FindMatches(EActorMatchRule Rule, TConstArrayVi
 	{
 		if (IsValid(Actor))
 		{
-			VisitAssets(*Actor, Rule, [&Assets](const UObject* Asset)
-			{
+			VisitAssets(*Actor, Rule, [&Assets](const UObject* Asset) {
 				Assets.Add(Asset);
 				return false;
 			});
@@ -189,11 +187,10 @@ TArray<AActor*> FActorSelection::FindMatches(EActorMatchRule Rule, TConstArrayVi
 
 #pragma region SelectionModes
 
-TArray<AActor*> FActorSelection::Combine(EActorSelectionMode Mode, TConstArrayView<AActor*> Current,
-	TConstArrayView<AActor*> Matches)
+TArray<AActor*> FActorSelection::Combine(EActorSelectionMode Mode, TConstArrayView<AActor*> Current, TConstArrayView<AActor*> Matches)
 {
 	TArray<AActor*> Result;
-	TSet<AActor*> Seen;
+	TSet<AActor*>	Seen;
 	if (Mode == EActorSelectionMode::Remove)
 	{
 		for (AActor* Actor : Matches)
@@ -203,8 +200,7 @@ TArray<AActor*> FActorSelection::Combine(EActorSelectionMode Mode, TConstArrayVi
 	}
 
 	// Preserve the order of existing selections and append new matches only once.
-	auto AppendUnique = [&](TConstArrayView<AActor*> Actors)
-	{
+	auto AppendUnique = [&](TConstArrayView<AActor*> Actors) {
 		for (AActor* Actor : Actors)
 		{
 			if (IsValid(Actor) && !Seen.Contains(Actor))
